@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>平衡食盒 · 现代膳食助手</title>
+    <style>
+        /* 引入现代字体，柔和色调与细腻玻璃质感 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f7ee 0%, #e2efe0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            color: #1f2e1f;
+        }
+
+        /* 主容器—大号磨砂玻璃卡片 */
+        .main-container {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border-radius: 56px;
+            padding: 36px 32px;
+            box-shadow: 0 30px 60px -20px rgba(50, 70, 30, 0.3),
+                        0 8px 20px rgba(0,0,0,0.02),
+                        inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(210, 230, 200, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 620;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #1b4b1b, #3a773a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            padding-left: 0px;
+            display: inline-block;
+            border-left: 8px solid #7fbf7f;
+            padding-left: 24px;
+            line-height: 1.2;
+            text-shadow: 0 2px 5px rgba(110, 140, 90, 0.2);
+        }
+
+        .sub {
+            color: #4b674b;
+            margin-bottom: 36px;
+            font-size: 1.1rem;
+            font-weight: 400;
+            padding-left: 32px;
+            opacity: 0.85;
+        }
+
+        /* 双栏布局 */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+        }
+
+        @media (max-width: 720px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            .main-container {
+                padding: 24px 18px;
+            }
+            h1 {
+                font-size: 2rem;
+                padding-left: 18px;
+            }
+        }
+
+        /* 通用卡片—轻盈悬浮 */
+        .card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 30px 28px;
+            box-shadow: 0 20px 35px -10px rgba(60, 80, 45, 0.2),
+                        0 4px 12px rgba(0, 0, 0, 0.02),
+                        inset 0 1px 1px rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            transition: transform 0.25s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 30px 45px -12px #3f5f3f40, 0 8px 18px rgba(70, 100, 60, 0.12);
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .card h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1d421d;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid #cae0c2;
+            padding-bottom: 16px;
+            letter-spacing: -0.01em;
+        }
+
+        .card h2 span {
+            font-size: 2.2rem;
+            background: #ecf9e9;
+            width: 52px;
+            height: 52px;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 5px #c0ddb6, 0 4px 8px #a0c09d;
+        }
+
+        /* 食物输入网格 */
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 20px 16px;
+            margin-bottom: 32px;
+        }
+
+        .food-item {
+            background: rgba(250, 255, 245, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 20px 16px 16px;
+            border: 1px solid #e0f0d8;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(140, 170, 120, 0.1);
+        }
+
+        .food-item:hover {
+            background: #fafff8;
+            border-color: #aed6a2;
+            box-shadow: 0 8px 18px #b8d4ae;
+        }
+
+        .food-item label {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-weight: 600;
+            color: #1d3a1d;
+            font-size: 1.1rem;
+        }
+
+        .unit-wrapper {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 44px;
+            padding: 4px 4px 4px 20px;
+            border: 1px solid #d0e2c5;
+            box-shadow: inset 0 2px 4px #e0f0da, 0 2px 4px rgba(0,0,0,0.02);
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .unit-wrapper:focus-within {
+            border-color: #74a974;
+            box-shadow: 0 0 0 4px #d4f0cf, inset 0 1px 3px #c0ddbb;
+        }
+
+        .food-item input {
+            border: none;
+            width: 100%;
+            font-size: 1.1rem;
+            padding: 12px 0;
+            outline: none;
+            background: transparent;
+            font-weight: 500;
+            color: #173017;
+        }
+
+        .food-item .unit {
+            background: #daf0d2;
+            color: #2b622b;
+            font-weight: 600;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+            box-shadow: inset 0 -1px 0 #b7d9ab;
+        }
+
+        /* 主按钮 — 渐变 + 微动效 */
+        .btn-primary {
+            background: linear-gradient(115deg, #528a52, #3f753f);
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.25rem;
+            padding: 18px 28px;
+            border-radius: 60px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+            box-shadow: 0 10px 20px -5px #406a4060, 0 2px 5px #264d26;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(115deg, #468346, #336b33);
+            transform: scale(1.01);
+            box-shadow: 0 16px 28px -8px #365f36b0, 0 4px 12px #2a542a;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+            box-shadow: 0 6px 12px -4px #2d4e2d;
+        }
+
+        /* 结果区域 — 毛玻璃面板 */
+        .result-area {
+            margin-top: 30px;
+            background: rgba(235, 250, 230, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 44px;
+            padding: 26px 24px;
+            border: 1px solid #d0e8c5;
+            box-shadow: inset 0 2px 6px #ffffff, 0 12px 24px -12px #aac8aa;
+        }
+
+        .result-area h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1c471c;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .verdict-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .verdict-list li {
+            background: white;
+            border-radius: 50px;
+            padding: 14px 24px 14px 28px;
+            font-size: 1.05rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px #c6e0bc, 0 4px 12px #d0e2c8 inset;
+            border: 1px solid #e5ffe5;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-left: 10px;
+            letter-spacing: 0.3px;
+            box-shadow: inset 0 -1px 0 rgba(0,0,0,0.05);
+        }
+
+        .badge.low {
+            background: #fff1cf;
+            color: #7a5200;
+            border: 1px solid #ffe4ae;
+        }
+
+        .badge.ok {
+            background: #d8f0d8;
+            color: #1f681f;
+            border: 1px solid #bde2b2;
+        }
+
+        .badge.high {
+            background: #ffe2e2;
+            color: #b13e3e;
+            border: 1px solid #ffc5c5;
+        }
+
+        .summary {
+            margin-top: 22px;
+            background: #e3f2db;
+            border-radius: 60px;
+            padding: 18px 28px;
+            font-weight: 520;
+            color: #204420;
+            border: 1px solid #badbb0;
+            font-size: 1.1rem;
+            box-shadow: inset 0 2px 6px white;
+        }
+
+        /* 右侧建议卡片区域 */
+        .suggest-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .food-input-area {
+            background: #ebf8e6;
+            border-radius: 48px;
+            padding: 28px 26px;
+            border: 1px solid #cce6c1;
+            box-shadow: inset 0 2px 8px #f3fff0, 0 6px 14px #cddec6;
+        }
+
+        .label-icon {
+            font-weight: 620;
+            color: #1f4a1f;
+            margin-bottom: 16px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-box {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .search-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .search-row input {
+            flex: 2 1 240px;
+            padding: 18px 24px;
+            border: none;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            background: white;
+            border: 1px solid #c0ddb6;
+            outline: none;
+            transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(100,130,80,0.1);
+        }
+
+        .search-row input:focus {
+            border-color: #579957;
+            box-shadow: 0 0 0 4px #d8f2d2, 0 4px 12px #b1d3aa;
+        }
+
+        .search-row button {
+            flex: 1 0 130px;
+            background: #588b58;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 18px 24px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s, box-shadow 0.2s;
+            white-space: nowrap;
+            box-shadow: 0 10px 20px -8px #3f703f, 0 2px 6px #366236;
+            border: 1px solid #9fd19f;
+        }
+
+        .search-row button:hover {
+            background: #3f783f;
+            transform: translateY(-2px);
+            box-shadow: 0 16px 24px -10px #356535;
+        }
+
+        .suggestion-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 32px 28px;
+            box-shadow: 0 20px 35px -10px #8faf8f, 0 8px 20px #d0e8d0 inset;
+            border: 1px solid #eafff0;
+        }
+
+        .food-name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #124112;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            line-height: 1.2;
+        }
+
+        .food-name span {
+            font-size: 2.3rem;
+            background: #eaffdd;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px #b8e0ae;
+        }
+
+        .rec-amount {
+            background: #e2f4da;
+            border-radius: 60px;
+            padding: 18px 28px;
+            margin: 20px 0 22px;
+            font-weight: 520;
+            border-left: 10px solid #5da35d;
+            font-size: 1.2rem;
+            box-shadow: inset 0 2px 6px white, 0 6px 14px #c9e2c0;
+            color: #1f411f;
+        }
+
+        .pairing {
+            background: #fafff2;
+            border-radius: 44px;
+            padding: 24px 28px;
+            border: 2px dashed #98cb98;
+            line-height: 1.6;
+            color: #224a22;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 14px #d0e8c0;
+        }
+
+        .not-found {
+            color: #6c5e5e;
+            font-style: italic;
+            padding: 26px;
+            background: #fff8e8;
+            border-radius: 60px;
+            text-align: center;
+            font-size: 1.1rem;
+            border: 1px solid #f5ddb0;
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #547a54;
+            font-size: 0.95rem;
+            border-top: 2px solid #d0e8c5;
+            padding-top: 22px;
+            font-weight: 400;
+            backdrop-filter: blur(4px);
+        }
+
+        /* 小提示框 */
+        .info-tip {
+            margin-top: 24px;
+            background: #ecfae8;
+            border-radius: 36px;
+            padding: 18px 22px;
+            color: #235023;
+            font-size: 1rem;
+            border: 1px solid #badcb0;
+            box-shadow: inset 0 2px 6px #ffffff;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        /* 美化 datalist 小箭头 (原生无法完全控制，保留) */
+        input[list]::-webkit-calendar-picker-indicator {
+            opacity: 0.5;
+            font-size: 1rem;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <h1>🌱 平衡食盒</h1>
+    <div class="sub">记录已食 · 预享未食 · 灵动搭配</div>
+
+    <div class="dashboard">
+        <!-- 左侧：今日饮食记录 -->
+        <div class="card">
+            <h2><span>📋</span> 今日饮食记录</h2>
+            <div class="input-grid" id="intakeGrid">
+                <!-- 七个主要类别，数据绑定不变 -->
+                <div class="food-item" data-category="蔬菜">
+                    <label>
+                        <span>🥬 蔬菜类</span>
+                        <div class="unit-wrapper">
+                            <input type="number" id="veg" value="0" min="0" step="10" placeholder="克">
+                            <span class="unit">克</span>
+                        </div>
+                    </label>
+                </div>
+                <div class="food-item" data-category="水果">
+                    <label>
+                        <span>🍎 水果类</span>
+                        <div class="unit-wrapper">
+                            <input type="number" id="fruit" value="0" min="0" step="10" placeholder="克">
+                            <span class="unit">克</span>
+                        </div>
+                    </label>
+                </div>
+                <div class="food-item" data-category="谷薯">
+                    <label>
+                        <span>🍚 谷薯类</span>
+                        <div class="unit-wrapper">
+                            <input type="number" id="grain" value="0" min="0" step="10" placeholder="克">
+                            <span class="unit">克</span>
+                        </div>
+                    </label>
+                </div>
+                <div class="food-item" data-category="肉蛋">
+                    <label>
+                        <span>🍗 肉蛋类</span>
+                        <div class="unit-wrapper">
+                            <input type="number" id="meat_egg" value="0" min="0" step="10" placeholder="克">
+                            <span class="unit">克</span>
+                        </div>
+                    </label>
+                </div>
+                <div class="food-item" data-category="奶制品">
+                    <label>
+                        <span>🥛 奶制品</span>
+                        <div class="unit-wrapper">
+                            <input type="number" id="dairy" value="0" min="0" step="10" placeholder="克">
+                            <span class="unit">克</span>
+                        </div>
+                    </label>
+                </div>
+                <div class="food-item" data-category="大豆/坚果">
+                    <label>
+                        <span>🥜 大豆/坚果</span>
+                        <div class="unit-wrapper">
+                            <input type="number" id="soy_nut" value="0" min="0" step="5" placeholder="克">
+                            <span class="unit">克</span>
+                        </div>
+                    </label>
+                </div>
+                <div class="food-item" data-category="油脂">
+                    <label>
+                        <span>🫒 油脂类</span>
+                        <div class="unit-wrapper">
+                            <input type="number" id="oil" value="0" min="0" step="2" placeholder="克">
+                            <span class="unit">克</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <button class="btn-primary" id="evaluateBtn"><span>🔍</span> 评估今日饮食</button>
+
+            <!-- 评估结果显示区，初始隐藏 -->
+            <div class="result-area" id="resultArea" style="display: none;">
+                <h3><span>📊</span> 达标分析</h3>
+                <ul class="verdict-list" id="verdictList"></ul>
+                <div class="summary" id="summaryText"></div>
+            </div>
+        </div>
+
+        <!-- 右侧：想吃食物建议 + 搭配 -->
+        <div class="card">
+            <h2><span>✨</span> 想吃·建议量·搭配</h2>
+            <div class="suggest-panel">
+                <div class="food-input-area">
+                    <div class="label-icon">🥢 输入你想吃的食物</div>
+                    <div class="search-box">
+                        <div class="search-row">
+                            <input type="text" id="foodNameInput" placeholder="例如：苹果、鸡胸肉、米饭" list="foodSuggest">
+                            <datalist id="foodSuggest">
+                                <option value="苹果"><option value="香蕉"><option value="橙子"><option value="草莓">
+                                <option value="鸡胸肉"><option value="鸡蛋"><option value="牛奶"><option value="豆腐">
+                                <option value="米饭"><option value="全麦面包"><option value="西兰花"><option value="花生油">
+                                <option value="三文鱼"><option value="杏仁"><option value="燕麦"><option value="红薯">
+                            </datalist>
+                            <button id="suggestBtn">获取建议</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- 建议卡片 (默认隐藏) -->
+                <div class="suggestion-card" id="suggestionCard" style="display: none;">
+                    <div class="food-name" id="displayFoodName">🍲 食物</div>
+                    <div class="rec-amount" id="recAmountText">建议摄入量: ...</div>
+                    <div class="pairing" id="pairingText">💡 健康搭配: ...</div>
+                </div>
+                <div id="notFoundMsg" class="not-found" style="display: none;">😕 暂时没有该食物的数据，试试常见的食材～</div>
+            </div>
+            <!-- 小提示 -->
+            <div class="info-tip">
+                <span>💬</span> 提示：右侧建议基于一般成人每日所需，具体可因体质调整。搭配供参考。
+            </div>
+        </div>
+    </div>
+    <footer>
+        <span>🌿 根据《中国居民膳食指南》简化模型 · 尽享平衡食盒</span>
+    </footer>
+</div>
+
+<!-- 原封不动的智能逻辑，视觉已升级，功能完美保留 -->
+<script>
+    (function() {
+        // ---------- 左侧健康标准数据 (克) ----------
+        const categories = [
+            { id: 'veg', name: '蔬菜类', min: 300, max: 500 },
+            { id: 'fruit', name: '水果类', min: 200, max: 350 },
+            { id: 'grain', name: '谷薯类', min: 250, max: 400 },
+            { id: 'meat_egg', name: '肉蛋类', min: 120, max: 200 },
+            { id: 'dairy', name: '奶制品', min: 300, max: 500 },
+            { id: 'soy_nut', name: '大豆/坚果', min: 25, max: 35 },
+            { id: 'oil', name: '油脂类', min: 25, max: 30 }
+        ];
+
+        // 获取输入元素
+        const vegInp = document.getElementById('veg');
+        const fruitInp = document.getElementById('fruit');
+        const grainInp = document.getElementById('grain');
+        const meatEggInp = document.getElementById('meat_egg');
+        const dairyInp = document.getElementById('dairy');
+        const soyNutInp = document.getElementById('soy_nut');
+        const oilInp = document.getElementById('oil');
+
+        const evaluateBtn = document.getElementById('evaluateBtn');
+        const resultArea = document.getElementById('resultArea');
+        const verdictList = document.getElementById('verdictList');
+        const summaryText = document.getElementById('summaryText');
+
+        function getInputValues() {
+            return {
+                veg: parseFloat(vegInp.value) || 0,
+                fruit: parseFloat(fruitInp.value) || 0,
+                grain: parseFloat(grainInp.value) || 0,
+                meat_egg: parseFloat(meatEggInp.value) || 0,
+                dairy: parseFloat(dairyInp.value) || 0,
+                soy_nut: parseFloat(soyNutInp.value) || 0,
+                oil: parseFloat(oilInp.value) || 0
+            };
+        }
+
+        function evaluateDiet() {
+            const values = getInputValues();
+            let verdictItems = [];
+            let lowCount = 0, okCount = 0, highCount = 0;
+
+            categories.forEach(cat => {
+                const val = values[cat.id];
+                let status = '', badgeClass = '';
+                if (val < cat.min) {
+                    status = '不足';
+                    badgeClass = 'low';
+                    lowCount++;
+                } else if (val > cat.max) {
+                    status = '过量';
+                    badgeClass = 'high';
+                    highCount++;
+                } else {
+                    status = '达标';
+                    badgeClass = 'ok';
+                    okCount++;
+                }
+                verdictItems.push(`
+                    <li>
+                        <span style="font-weight:600;">${cat.name}</span>
+                        <span>${val} 克 <span class="badge ${badgeClass}">${status}</span> (推荐 ${cat.min}-${cat.max}克)</span>
+                    </li>
+                `);
+            });
+
+            verdictList.innerHTML = verdictItems.join('');
+
+            // 总体评价
+            let summaryMessage = '';
+            if (okCount === categories.length) {
+                summaryMessage = '🌟 完美！所有类别都达到推荐范围，继续保持！';
+            } else if (lowCount === 0 && highCount > 0) {
+                summaryMessage = '⚠️ 部分食物过量，尤其注意油脂、肉蛋类不要超过上限。';
+            } else if (lowCount > 0 && highCount === 0) {
+                summaryMessage = '🌱 蔬菜/水果/谷物可能不足，建议增加摄入。';
+            } else if (lowCount > 0 && highCount > 0) {
+                summaryMessage = '🔄 摄入不均衡：部分不足，部分过量，请根据上方调整。';
+            } else {
+                summaryMessage = '👍 基本达标，可以微调至更均衡。';
+            }
+            summaryText.innerText = summaryMessage;
+            resultArea.style.display = 'block';
+        }
+
+        evaluateBtn.addEventListener('click', evaluateDiet);
+
+        // ---------- 右侧食物建议数据库 ----------
+        const foodDB = {
+            '苹果': { 
+                category: '水果', 
+                rec: '200~350 克 (约1-2个中等苹果)', 
+                pair: '搭配原味酸奶、少量坚果，或做成苹果燕麦粥，增加膳食纤维和优质脂肪。'
+            },
+            '香蕉': { 
+                category: '水果', 
+                rec: '200~350 克 (约1-2根香蕉)', 
+                pair: '运动前吃一根，可与牛奶/豆浆打奶昔，搭配全麦面包更饱腹。' 
+            },
+            '橙子': { 
+                category: '水果', 
+                rec: '200~350 克 (约1-2个橙子)', 
+                pair: '搭配核桃、酸奶，也可以加入菠菜沙拉，补充维C和钙。' 
+            },
+            '草莓': { 
+                category: '水果', 
+                rec: '200~350 克 (约15-20颗)', 
+                pair: '拌入无糖希腊酸奶，撒上奇亚籽，或搭配黑巧克力。' 
+            },
+            '鸡胸肉': { 
+                category: '肉蛋', 
+                rec: '80~150 克 (约一个手掌心)', 
+                pair: '搭配西兰花、胡萝卜、糙米，低脂高蛋白。可用柠檬草调味。' 
+            },
+            '鸡蛋': { 
+                category: '肉蛋', 
+                rec: '40~60 克 (1个中等鸡蛋，每日1-2个)', 
+                pair: '搭配全麦面包、牛油果、菠菜，做成三明治或沙拉。' 
+            },
+            '牛奶': { 
+                category: '奶制品', 
+                rec: '300~500 克 (约1-2杯)', 
+                pair: '可搭配燕麦片、奇亚籽、少量坚果，做成隔夜燕麦。' 
+            },
+            '豆腐': { 
+                category: '大豆/坚果', 
+                rec: '100~150 克 (约半盒)', 
+                pair: '与菌菇、青菜同煮，或凉拌海带，增加钙和植物蛋白。' 
+            },
+            '米饭': { 
+                category: '谷薯', 
+                rec: '150~250 克 (煮熟，约1-1.5碗)', 
+                pair: '搭配彩椒、鸡丁、豆类做成杂粮饭，更营养。' 
+            },
+            '全麦面包': { 
+                category: '谷薯', 
+                rec: '50~100 克 (约2片)', 
+                pair: '夹鸡蛋、生菜、番茄片，配一杯无糖豆浆。' 
+            },
+            '西兰花': { 
+                category: '蔬菜', 
+                rec: '200~300 克 (焯水后约1碗)', 
+                pair: '搭配胡萝卜片、虾仁，或与蒜蓉清炒，加点橄榄油。' 
+            },
+            '花生油': { 
+                category: '油脂', 
+                rec: '25~30 克 (约2汤匙)', 
+                pair: '用于凉拌或快炒，配合亚麻籽油、橄榄油交替使用。' 
+            },
+            '三文鱼': { 
+                category: '肉蛋', 
+                rec: '100~150 克 (约一个手掌大小)', 
+                pair: '挤柠檬汁、配芦笋和烤红薯，补充Omega-3。' 
+            },
+            '杏仁': { 
+                category: '大豆/坚果', 
+                rec: '15~25 克 (约一小把)', 
+                pair: '撒在酸奶或燕麦上，搭配水果干，不要过量。' 
+            },
+            '燕麦': { 
+                category: '谷薯', 
+                rec: '50~80 克 (生重，煮熟约1碗)', 
+                pair: '加入蓝莓、核桃、牛奶，做成热燕麦粥。' 
+            },
+            '红薯': { 
+                category: '谷薯', 
+                rec: '100~200 克 (约1个中等红薯)', 
+                pair: '蒸熟后搭配希腊酸奶、肉桂粉，或者作为主食替代米饭。' 
+            }
+        };
+
+        const foodInput = document.getElementById('foodNameInput');
+        const suggestBtn = document.getElementById('suggestBtn');
+        const suggestionCard = document.getElementById('suggestionCard');
+        const notFoundMsg = document.getElementById('notFoundMsg');
+        const displayFoodName = document.getElementById('displayFoodName');
+        const recAmountText = document.getElementById('recAmountText');
+        const pairingText = document.getElementById('pairingText');
+
+        function showSuggestion(foodKey) {
+            const record = foodDB[foodKey];
+            if (record) {
+                displayFoodName.innerHTML = `<span>🍽️</span> ${foodKey}`;
+                recAmountText.innerHTML = `✨ 建议摄入量：${record.rec}  (${record.category}类)`;
+                pairingText.innerHTML = `💡 健康搭配：${record.pair}`;
+                suggestionCard.style.display = 'block';
+                notFoundMsg.style.display = 'none';
+            } else {
+                suggestionCard.style.display = 'none';
+                notFoundMsg.style.display = 'block';
+            }
+        }
+
+        suggestBtn.addEventListener('click', function() {
+            let query = foodInput.value.trim();
+            if (query === '') {
+                alert('请输入食物名称');
+                return;
+            }
+            const lowerQuery = query.toLowerCase();
+            const matchedKey = Object.keys(foodDB).find(key => key.toLowerCase() === lowerQuery);
+            if (matchedKey) {
+                showSuggestion(matchedKey);
+            } else {
+                suggestionCard.style.display = 'none';
+                notFoundMsg.style.display = 'block';
+            }
+        });
+
+        foodInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                suggestBtn.click();
+            }
+        });
+    })();
+</script>
+</body>
+</html>
